@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10291f">
+  <title>Smart Farming | Dashboard IoT</title>
+  <style>
+    :root{--bg:#f3f7f3;--panel:#fff;--ink:#172820;--muted:#718078;--green:#218653;--green2:#dff3e7;--line:#e5ece7;--amber:#f0a72e;--red:#d65b52}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    .top{background:linear-gradient(120deg,#10291f,#1e6040);color:#fff;padding:25px max(20px,calc((100% - 1120px)/2)) 32px}
+    .topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px}.logo{width:42px;height:42px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:23px}
+    .pill{font-size:12px;border:1px solid #ffffff55;border-radius:30px;padding:6px 11px;color:#e4f5e9}
+    h1{font-size:clamp(25px,4vw,36px);line-height:1.15;margin:26px 0 7px}.subtitle{margin:0;color:#c8ded0}.wrap{max-width:1120px;margin:-1px auto 40px;padding:0 20px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0 15px;flex-wrap:wrap}.toolbar h2{font-size:19px;margin:0}.updated{font-size:12px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 5px 18px #153b2510}
+    .metric-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.ico{width:37px;height:37px;border-radius:12px;background:var(--green2);display:grid;place-items:center;font-size:19px}
+    .value{font-size:30px;font-weight:750;letter-spacing:-1px;margin:13px 0 2px}.unit{font-size:15px;color:var(--muted);font-weight:500}.hint{font-size:12px;color:var(--muted)}.good{color:var(--green)}.warn{color:#bd7b13}
+    .lower{display:grid;grid-template-columns:1.45fr 1fr;gap:15px;margin-top:15px}.section-title{font-size:16px;font-weight:700;margin:0 0 15px}.chart{height:210px;position:relative;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 51px,#edf2ee 52px);border-radius:8px;overflow:hidden}
+    .chart svg{width:100%;height:100%}.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#218653}
+    .status-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.status-row:last-child{border:0}.status-name{display:flex;align-items:center;gap:10px}.status-icon{width:34px;height:34px;border-radius:10px;background:#f0f5f1;display:grid;place-items:center}.tag{font-size:11px;padding:4px 9px;border-radius:20px;background:var(--green2);color:var(--green);font-weight:650}.tag.demo{background:#fff3dc;color:#99650e}
+    .bottom{margin-top:15px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 15px;font-weight:650;cursor:pointer}.btn:hover{background:#176c40}
+    footer{text-align:center;color:#87938c;padding:25px 15px;font-size:12px}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lower{grid-template-columns:1fr}}
+    @media(max-width:430px){.grid{gap:10px}.card{padding:14px}.value{font-size:26px}.top{padding-top:20px}.wrap{padding:0 13px}.pill{font-size:10px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="topline">
+      <div class="brand"><span class="logo">🌱</span> SMART FARMING</div>
+      <span class="pill">● SISTEM DEMO</span>
+    </div>
+    <h1>Dashboard Pertanian Pintar</h1>
+    <p class="subtitle">Pantau kondisi tanaman dan lingkungan dalam satu tampilan.</p>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <h2>Ringkasan kondisi lahan</h2>
+      <span class="updated">Terakhir diperbarui: <b id="time">--:--:--</b></span>
+    </div>
+
+    <section class="grid" aria-label="Data sensor">
+      <article class="card">
+        <div class="metric-head"><span>Suhu udara</span><span class="ico">🌡️</span></div>
+        <div class="value"><span id="temp">29.4</span><span class="unit"> °C</span></div>
+        <div class="hint good">● Kondisi normal</div>
+      </article>
+      <article class="card">
+        <div class="metric-head"><span>Kelembapan udara</span><span class="ico">💧</span></div>
+        <div class="value"><span id="humidity">72</span><span class="unit"> %</span></div>
+        <div class="hint good">● Baik untuk tanaman</div>
+      </article>
+      <article class="card">
+        <div class="metric-head"><span>Kelembapan tanah</span><span class="ico">🌿</span></div>
+        <div class="value"><span id="soil">58</span><span class="unit"> %</span></div>
+        <div class="hint warn" id="soilHint">● Perlu dipantau</div>
+      </article>
+      <article class="card">
+        <div class="metric-head"><span>Intensitas cahaya</span><span class="ico">☀️</span></div>
+        <div class="value"><span id="light">840</span><span class="unit"> lux</span></div>
+        <div class="hint good">● Cahaya tersedia</div>
+      </article>
+    </section>
+
+    <section class="lower">
+      <article class="card">
+        <h3 class="section-title">Grafik kelembapan tanah</h3>
+        <div class="chart">
+          <svg viewBox="0 0 600 210" preserveAspectRatio="none" role="img" aria-label="Grafik contoh kelembapan tanah">
+            <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#218653" stop-opacity=".25"/><stop offset="1" stop-color="#218653" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 125 C45 118 55 80 100 92 S165 135 205 108 S270 62 310 85 S375 120 415 90 S480 65 520 78 S565 100 600 58 L600 210 L0 210Z" fill="url(#fill)"/>
+            <path d="M0 125 C45 118 55 80 100 92 S165 135 205 108 S270 62 310 85 S375 120 415 90 S480 65 520 78 S565 100 600 58" fill="none" stroke="#218653" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="legend"><span><i class="dot"></i>Kelembapan tanah</span><span>Data ilustrasi 24 jam terakhir</span></div>
+      </article>
+      <article class="card">
+        <h3 class="section-title">Status perangkat</h3>
+        <div class="status-row"><div class="status-name"><span class="status-icon">📡</span><span>Sensor lingkungan</span></div><span class="tag demo">DEMO</span></div>
+        <div class="status-row"><div class="status-name"><span class="status-icon">💦</span><span>Pompa air</span></div><span class="tag" id="pump">Standby</span></div>
+        <div class="status-row"><div class="status-name"><span class="status-icon">📶</span><span>Koneksi perangkat</span></div><span class="tag demo">Simulasi</span></div>
+        <div class="bottom"><span>Kontrol contoh (belum terhubung ke pompa)</span><button class="btn" id="pumpBtn" type="button">Uji pompa</button></div>
+      </article>
+    </section>
+
+    <div class="bottom">
+      <span>⚠️ Angka dan grafik saat ini adalah data contoh, bukan pembacaan sensor asli.</span>
+      <button class="btn" id="refresh" type="button">Perbarui data demo</button>
+    </div>
+  </main>
+  <footer>© <span id="year"></span> Smart Farming Dashboard · dashboard-iot</footer>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    function updateDemo(){
+      $('temp').textContent = (28.5 + Math.random()*2.2).toFixed(1);
+      $('humidity').textContent = Math.round(66 + Math.random()*13);
+      const soil = Math.round(45 + Math.random()*25);
+      $('soil').textContent = soil;
+      $('soilHint').textContent = soil < 50 ? '● Tanah mulai kering' : '● Kelembapan cukup';
+      $('soilHint').className = soil < 50 ? 'hint warn' : 'hint good';
+      $('light').textContent = Math.round(650 + Math.random()*500);
+      $('time').textContent = new Date().toLocaleTimeString('id-ID');
+    }
+    $('refresh').addEventListener('click', updateDemo);
+    $('pumpBtn').addEventListener('click', () => {
+      const active = $('pump').textContent === 'Standby';
+      $('pump').textContent = active ? 'Uji aktif' : 'Standby';
+      $('pump').className = active ? 'tag demo' : 'tag';
+      $('pumpBtn').textContent = active ? 'Hentikan uji' : 'Uji pompa';
+    });
+    $('year').textContent = new Date().getFullYear();
+    updateDemo();
+  </script>
+</body>
+</html>
